@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 @RestController
 @RequestMapping("/api/franchises")
 @Tag(name = "Franchises", description = "Franchise management endpoints")
-@SecurityRequirement(name = "bearer-jwt")
+@SecurityRequirement(name = "bearerAuth")
 public class FranchiseController {
 
     private final CreateFranchiseUseCase createFranchiseUseCase;
