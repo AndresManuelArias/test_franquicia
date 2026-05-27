@@ -3,6 +3,9 @@ package com.company.franchise.application.usecase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+
+import com.company.franchise.application.dto.BranchDTO;
 import com.company.franchise.application.dto.FranchiseDTO;
 import com.company.franchise.domain.model.Franchise;
 import com.company.franchise.domain.repository.FranchiseRepository;
@@ -28,6 +31,13 @@ public class CreateFranchiseUseCase {
         return Mono.fromCallable(() -> Franchise.create(name))
                 .flatMap(franchiseRepository::save)
                 .doOnSuccess(franchise -> log.info("Franchise persisted with id: {}", franchise.getId()))
-                .map(franchise -> new FranchiseDTO(franchise.getId(), franchise.getName(), franchise.getCreatedAt()));
+                .map(franchise -> new FranchiseDTO(franchise.getId(), franchise.getName(),
+                        franchise.getCreatedAt(), toBranchDTOs(franchise)));
+    }
+
+    private List<BranchDTO> toBranchDTOs(Franchise franchise) {
+        return franchise.getBranches().stream()
+                .map(b -> new BranchDTO(b.getId(), b.getName()))
+                .toList();
     }
 }

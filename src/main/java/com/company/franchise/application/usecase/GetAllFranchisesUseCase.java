@@ -3,8 +3,12 @@ package com.company.franchise.application.usecase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+
+import com.company.franchise.application.dto.BranchDTO;
 import com.company.franchise.application.dto.FranchiseDTO;
 import com.company.franchise.application.dto.PagedResult;
+import com.company.franchise.domain.model.Franchise;
 import com.company.franchise.domain.repository.FranchiseRepository;
 
 import reactor.core.publisher.Mono;
@@ -27,10 +31,17 @@ public class GetAllFranchisesUseCase {
 
         return Mono.zip(
                 franchiseRepository.findAll(pageSafe, sizeSafe)
-                        .map(f -> new FranchiseDTO(f.getId(), f.getName(), f.getCreatedAt()))
+                        .map(this::toDTO)
                         .collectList(),
                 franchiseRepository.count())
                 .doOnNext(tuple -> log.info("Found {} franchises (total: {})", tuple.getT1().size(), tuple.getT2()))
                 .map(tuple -> PagedResult.of(tuple.getT1(), pageSafe, sizeSafe, tuple.getT2()));
+    }
+
+    private FranchiseDTO toDTO(Franchise f) {
+        var branches = f.getBranches().stream()
+                .map(b -> new BranchDTO(b.getId(), b.getName()))
+                .toList();
+        return new FranchiseDTO(f.getId(), f.getName(), f.getCreatedAt(), branches);
     }
 }

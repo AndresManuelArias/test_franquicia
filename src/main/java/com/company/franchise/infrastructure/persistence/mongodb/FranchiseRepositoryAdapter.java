@@ -1,11 +1,16 @@
 package com.company.franchise.infrastructure.persistence.mongodb;
 
+import java.util.Collections;
+import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.company.franchise.domain.model.Branch;
 import com.company.franchise.domain.model.Franchise;
+import com.company.franchise.domain.model.Product;
 import com.company.franchise.domain.repository.FranchiseRepository;
 
 import reactor.core.publisher.Flux;
@@ -62,14 +67,42 @@ public class FranchiseRepositoryAdapter implements FranchiseRepository {
     }
 
     private FranchiseDocument toDocument(Franchise franchise) {
-        return new FranchiseDocument(franchise.getId(), franchise.getName(), franchise.getCreatedAt());
+        var branchDocs = Optional.ofNullable(franchise.getBranches())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(b -> new BranchDocument(b.getId(), b.getName(),
+                        Optional.ofNullable(b.getProducts())
+                                .orElse(Collections.emptyList())
+                                .stream()
+                                .map(p -> new ProductDocument(p.getId(), p.getName(), p.getStock()))
+                                .toList()))
+                .toList();
+        return new FranchiseDocument(franchise.getId(), franchise.getName(), franchise.getCreatedAt(), branchDocs);
     }
 
     private Franchise toDomain(FranchiseDocument document) {
+        var branches = Optional.ofNullable(document.getBranches())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(b -> Branch.builder()
+                        .id(b.getId())
+                        .name(b.getName())
+                        .products(Optional.ofNullable(b.getProducts())
+                                .orElse(Collections.emptyList())
+                                .stream()
+                                .map(p -> Product.builder()
+                                        .id(p.getId())
+                                        .name(p.getName())
+                                        .stock(p.getStock())
+                                        .build())
+                                .toList())
+                        .build())
+                .toList();
         return Franchise.builder()
                 .id(document.getId())
                 .name(document.getName())
                 .createdAt(document.getCreatedAt())
+                .branches(branches)
                 .build();
     }
 }

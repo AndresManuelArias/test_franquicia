@@ -3,8 +3,12 @@ package com.company.franchise.application.usecase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+
+import com.company.franchise.application.dto.BranchDTO;
 import com.company.franchise.application.dto.FranchiseDTO;
 import com.company.franchise.domain.exception.FranchiseNotFoundException;
+import com.company.franchise.domain.model.Franchise;
 import com.company.franchise.domain.repository.FranchiseRepository;
 
 import reactor.core.publisher.Mono;
@@ -33,6 +37,13 @@ public class UpdateFranchiseNameUseCase {
                     return franchiseRepository.save(franchise);
                 })
                 .doOnSuccess(franchise -> log.info("Franchise {} name updated to '{}'", id, name))
-                .map(franchise -> new FranchiseDTO(franchise.getId(), franchise.getName(), franchise.getCreatedAt()));
+                .map(UpdateFranchiseNameUseCase::toDTO);
+    }
+
+    private static FranchiseDTO toDTO(Franchise franchise) {
+        var branches = franchise.getBranches().stream()
+                .map(b -> new BranchDTO(b.getId(), b.getName()))
+                .toList();
+        return new FranchiseDTO(franchise.getId(), franchise.getName(), franchise.getCreatedAt(), branches);
     }
 }

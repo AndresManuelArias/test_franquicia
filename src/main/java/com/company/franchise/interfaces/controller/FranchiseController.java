@@ -19,6 +19,7 @@ import com.company.franchise.application.usecase.GetAllFranchisesUseCase;
 import com.company.franchise.application.usecase.UpdateFranchiseNameUseCase;
 import com.company.franchise.interfaces.request.CreateFranchiseRequest;
 import com.company.franchise.interfaces.request.UpdateFranchiseRequest;
+import com.company.franchise.interfaces.response.BranchResponse;
 import com.company.franchise.interfaces.response.FranchiseResponse;
 import com.company.franchise.interfaces.response.PagedResponse;
 
@@ -50,6 +51,13 @@ public class FranchiseController {
         this.updateFranchiseNameUseCase = updateFranchiseNameUseCase;
     }
 
+    private FranchiseResponse toResponse(com.company.franchise.application.dto.FranchiseDTO dto) {
+        var branches = dto.branches().stream()
+                .map(b -> new BranchResponse(b.id(), b.name()))
+                .toList();
+        return new FranchiseResponse(dto.id(), dto.name(), dto.createdAt(), branches);
+    }
+
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a new franchise", description = "Creates a franchise with the given name",
@@ -58,7 +66,7 @@ public class FranchiseController {
         log.info("→ POST /api/franchises — name: {}", request.name());
         return createFranchiseUseCase.execute(request.name())
                 .doOnSuccess(dto -> log.info("← 201 CREATED — franchise created with id: {}", dto.id()))
-                .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
+                .map(this::toResponse);
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -76,7 +84,7 @@ public class FranchiseController {
                         result.content().size(), result.totalElements(), result.page() + 1, result.totalPages()))
                 .map(result -> new PagedResponse<>(
                         result.content().stream()
-                                .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()))
+                                .map(this::toResponse)
                                 .toList(),
                         result.page(),
                         result.size(),
@@ -94,6 +102,6 @@ public class FranchiseController {
         log.info("→ PUT /api/franchises/{}/name — new name: {}", id, request.name());
         return updateFranchiseNameUseCase.execute(id, request.name())
                 .doOnSuccess(dto -> log.info("← 200 OK — franchise {} name updated to '{}'", id, dto.name()))
-                .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
+                .map(this::toResponse);
     }
 }

@@ -1,6 +1,7 @@
 package com.company.franchise.infrastructure.persistence.mongodb;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -12,14 +13,16 @@ public class FranchiseDocument {
     private String id;
     private String name;
     private LocalDateTime createdAt;
+    private List<BranchDocument> branches;
 
     public FranchiseDocument() {
     }
 
-    public FranchiseDocument(String id, String name, LocalDateTime createdAt) {
+    public FranchiseDocument(String id, String name, LocalDateTime createdAt, List<BranchDocument> branches) {
         this.id = id;
         this.name = name;
         this.createdAt = createdAt;
+        this.branches = branches;
     }
 
     public String getId() {
@@ -44,5 +47,13 @@ public class FranchiseDocument {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public List<BranchDocument> getBranches() {
+        return branches;
+    }
+
+    public void setBranches(List<BranchDocument> branches) {
+        this.branches = branches;
     }
 }

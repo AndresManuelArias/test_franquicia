@@ -3,6 +3,7 @@ package com.company.franchise.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.company.franchise.application.usecase.AddBranchUseCase;
 import com.company.franchise.application.usecase.CreateFranchiseUseCase;
 import com.company.franchise.application.usecase.GetAllFranchisesUseCase;
 import com.company.franchise.application.usecase.UpdateFranchiseNameUseCase;
@@ -24,5 +25,10 @@ public class UseCaseConfig {
     @Bean
     public UpdateFranchiseNameUseCase updateFranchiseNameUseCase(FranchiseRepository franchiseRepository) {
         return new UpdateFranchiseNameUseCase(franchiseRepository);
+    }
+
+    @Bean
+    public AddBranchUseCase addBranchUseCase(FranchiseRepository franchiseRepository) {
+        return new AddBranchUseCase(franchiseRepository);
     }
 }
