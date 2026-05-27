@@ -8,6 +8,8 @@ import java.util.List;
 import com.company.franchise.application.dto.BranchDTO;
 import com.company.franchise.application.dto.FranchiseDTO;
 import com.company.franchise.application.dto.PagedResult;
+import com.company.franchise.application.dto.ProductDTO;
+import com.company.franchise.domain.model.Branch;
 import com.company.franchise.domain.model.Franchise;
 import com.company.franchise.domain.repository.FranchiseRepository;
 
@@ -40,8 +42,15 @@ public class GetAllFranchisesUseCase {
 
     private FranchiseDTO toDTO(Franchise f) {
         var branches = f.getBranches().stream()
-                .map(b -> new BranchDTO(b.getId(), b.getName()))
+                .map(this::toBranchDTO)
                 .toList();
         return new FranchiseDTO(f.getId(), f.getName(), f.getCreatedAt(), branches);
+    }
+
+    private BranchDTO toBranchDTO(Branch branch) {
+        var products = branch.getProducts().stream()
+                .map(p -> new ProductDTO(p.getId(), p.getName(), p.getStock()))
+                .toList();
+        return new BranchDTO(branch.getId(), branch.getName(), products);
     }
 }

@@ -1,4 +1,7 @@
 package com.company.franchise.application.dto;
 
-public record BranchDTO(String id, String name) {
+import java.util.List;
+
+public record BranchDTO(String id, String name, List<ProductDTO> products) {
 }
+
