@@ -32,7 +32,8 @@ public class FranchiseController {
 
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create a new franchise", description = "Creates a franchise with the given name")
+    @Operation(summary = "Create a new franchise", description = "Creates a franchise with the given name",
+               security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<FranchiseResponse> createFranchise(@Valid @RequestBody CreateFranchiseRequest request) {
         return createFranchiseUseCase.execute(request.name())
                 .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
