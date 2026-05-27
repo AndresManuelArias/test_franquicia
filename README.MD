@@ -17,3 +17,10 @@ docker compose up -d
 ```sh
 ./mvnw spring-boot:run
 ```
+
+
+## RUN TESTING
+
+```sh
+./mvnw test
+```
