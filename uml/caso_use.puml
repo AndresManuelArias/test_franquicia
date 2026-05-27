@@ -1,0 +1,33 @@
+@startuml
+
+left to right direction
+
+actor "Administrador de Franquicias" as Admin
+
+rectangle "Franchise API" {
+
+    usecase "Crear franquicia" as UC1
+    usecase "Actualizar nombre franquicia" as UC2
+
+    usecase "Agregar sucursal" as UC3
+    usecase "Actualizar nombre sucursal" as UC4
+
+    usecase "Agregar producto" as UC5
+    usecase "Actualizar nombre producto" as UC6
+    usecase "Actualizar stock producto" as UC7
+    usecase "Eliminar producto" as UC8
+
+    usecase "Consultar producto\ncon mayor stock\npor sucursal" as UC9
+}
+
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC5
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+
+@enduml

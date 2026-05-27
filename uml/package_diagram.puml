@@ -1,0 +1,46 @@
+@startuml
+
+package "interfaces" {
+
+  class FranchiseController
+  class BranchController
+  class ProductController
+
+}
+
+package "application" {
+
+  class CreateFranchiseUseCase
+  class AddBranchUseCase
+  class AddProductUseCase
+  class DeleteProductUseCase
+  class UpdateStockUseCase
+  class FindTopStockProductsUseCase
+
+}
+
+package "domain" {
+
+  class Franchise
+  class Branch
+  class Product
+
+  interface FranchiseRepository
+
+}
+
+package "infrastructure" {
+
+  class FranchiseMongoRepository
+  class MongoConfig
+  class RedisConfig
+
+}
+
+interfaces --> application
+application --> domain
+infrastructure --> domain
+
+FranchiseMongoRepository ..|> FranchiseRepository
+
+@enduml
