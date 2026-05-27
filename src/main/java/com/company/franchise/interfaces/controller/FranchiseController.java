@@ -1,0 +1,40 @@
+package com.company.franchise.interfaces.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.company.franchise.application.usecase.CreateFranchiseUseCase;
+import com.company.franchise.interfaces.request.CreateFranchiseRequest;
+import com.company.franchise.interfaces.response.FranchiseResponse;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import reactor.core.publisher.Mono;
+
+@RestController
+@RequestMapping("/api/franchises")
+@Tag(name = "Franchises", description = "Franchise management endpoints")
+@SecurityRequirement(name = "bearer-jwt")
+public class FranchiseController {
+
+    private final CreateFranchiseUseCase createFranchiseUseCase;
+
+    public FranchiseController(CreateFranchiseUseCase createFranchiseUseCase) {
+        this.createFranchiseUseCase = createFranchiseUseCase;
+    }
+
+    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Create a new franchise", description = "Creates a franchise with the given name")
+    public Mono<FranchiseResponse> createFranchise(@Valid @RequestBody CreateFranchiseRequest request) {
+        return createFranchiseUseCase.execute(request.name())
+                .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
+    }
+}
