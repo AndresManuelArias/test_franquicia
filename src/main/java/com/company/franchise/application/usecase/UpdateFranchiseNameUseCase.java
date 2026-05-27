@@ -7,7 +7,9 @@ import java.util.List;
 
 import com.company.franchise.application.dto.BranchDTO;
 import com.company.franchise.application.dto.FranchiseDTO;
+import com.company.franchise.application.dto.ProductDTO;
 import com.company.franchise.domain.exception.FranchiseNotFoundException;
+import com.company.franchise.domain.model.Branch;
 import com.company.franchise.domain.model.Franchise;
 import com.company.franchise.domain.repository.FranchiseRepository;
 
@@ -42,8 +44,15 @@ public class UpdateFranchiseNameUseCase {
 
     private static FranchiseDTO toDTO(Franchise franchise) {
         var branches = franchise.getBranches().stream()
-                .map(b -> new BranchDTO(b.getId(), b.getName()))
+                .map(UpdateFranchiseNameUseCase::toBranchDTO)
                 .toList();
         return new FranchiseDTO(franchise.getId(), franchise.getName(), franchise.getCreatedAt(), branches);
+    }
+
+    private static BranchDTO toBranchDTO(Branch branch) {
+        var products = branch.getProducts().stream()
+                .map(p -> new ProductDTO(p.getId(), p.getName(), p.getStock()))
+                .toList();
+        return new BranchDTO(branch.getId(), branch.getName(), products);
     }
 }
