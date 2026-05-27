@@ -46,6 +46,14 @@ public class FranchiseRepositoryAdapter implements FranchiseRepository {
     }
 
     @Override
+    public Mono<Franchise> findFranchiseByBranchId(String branchId) {
+        log.debug("Finding franchise by branch id: {}", branchId);
+        return reactiveRepository.findByBranchId(branchId)
+                .doOnNext(found -> log.debug("Franchise {} found for branch {}", found.getId(), branchId))
+                .map(this::toDomain);
+    }
+
+    @Override
     public Flux<Franchise> findAll() {
         return reactiveRepository.findAll()
                 .map(this::toDomain);
