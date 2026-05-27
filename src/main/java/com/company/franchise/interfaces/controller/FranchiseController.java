@@ -3,7 +3,9 @@ package com.company.franchise.interfaces.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -12,7 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.company.franchise.application.usecase.CreateFranchiseUseCase;
 import com.company.franchise.application.usecase.GetAllFranchisesUseCase;
+import com.company.franchise.application.usecase.UpdateFranchiseNameUseCase;
 import com.company.franchise.interfaces.request.CreateFranchiseRequest;
+import com.company.franchise.interfaces.request.UpdateFranchiseRequest;
 import com.company.franchise.interfaces.response.FranchiseResponse;
 import com.company.franchise.interfaces.response.PagedResponse;
 
@@ -31,12 +35,15 @@ public class FranchiseController {
 
     private final CreateFranchiseUseCase createFranchiseUseCase;
     private final GetAllFranchisesUseCase getAllFranchisesUseCase;
+    private final UpdateFranchiseNameUseCase updateFranchiseNameUseCase;
 
     public FranchiseController(
             CreateFranchiseUseCase createFranchiseUseCase,
-            GetAllFranchisesUseCase getAllFranchisesUseCase) {
+            GetAllFranchisesUseCase getAllFranchisesUseCase,
+            UpdateFranchiseNameUseCase updateFranchiseNameUseCase) {
         this.createFranchiseUseCase = createFranchiseUseCase;
         this.getAllFranchisesUseCase = getAllFranchisesUseCase;
+        this.updateFranchiseNameUseCase = updateFranchiseNameUseCase;
     }
 
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -66,5 +73,16 @@ public class FranchiseController {
                         result.size(),
                         result.totalElements(),
                         result.totalPages()));
+    }
+
+    @PutMapping(value = "/{id}/name", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Update franchise name",
+               description = "Updates the name of an existing franchise by its ID",
+               security = {@SecurityRequirement(name = "bearerAuth")})
+    public Mono<FranchiseResponse> updateFranchiseName(
+            @Parameter(description = "Franchise ID") @PathVariable String id,
+            @Valid @RequestBody UpdateFranchiseRequest request) {
+        return updateFranchiseNameUseCase.execute(id, request.name())
+                .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
     }
 }
