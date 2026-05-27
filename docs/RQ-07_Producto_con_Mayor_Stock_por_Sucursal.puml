@@ -1,0 +1,30 @@
+@startuml
+
+title RQ-07 - Top Stock Products By Branch
+
+actor Client
+
+participant FranchiseController as Controller
+participant FindTopStockProductsUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : GET /franchises/{id}/top-stock-products
+
+Controller -> UseCase : execute(franchiseId)
+
+UseCase -> Repository : findById(id)
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Franchise
+
+Repository --> UseCase : Franchise
+
+UseCase -> UseCase : calculate max stock by branch
+
+UseCase --> Controller : List<TopStockProductResponse>
+
+Controller --> Client : 200 OK
+
+@enduml

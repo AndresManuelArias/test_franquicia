@@ -1,0 +1,30 @@
+@startuml
+
+title RQ-06 - Actualizar Stock Producto
+
+actor Client
+
+participant ProductController as Controller
+participant UpdateProductStockUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : PUT /api/products/{id}/stock
+
+Controller -> UseCase : updateStock()
+
+UseCase -> Repository : findByProductId()
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Franchise
+
+UseCase -> Repository : save(updated)
+
+Repository -> MongoDB : update()
+
+MongoDB --> Repository : updated
+
+Controller --> Client : 200 OK
+
+@enduml

@@ -1,0 +1,155 @@
+@startuml
+
+title Franchise API - Clean Architecture Structure
+
+package "com.company.franchise" {
+
+    package "interfaces" {
+
+        package "controller" {
+            class FranchiseController
+            class BranchController
+            class ProductController
+            class HealthController
+        }
+
+        package "request" {
+            class CreateFranchiseRequest
+            class UpdateFranchiseRequest
+
+            class CreateBranchRequest
+            class UpdateBranchRequest
+
+            class CreateProductRequest
+            class UpdateProductRequest
+            class UpdateStockRequest
+        }
+
+        package "response" {
+            class FranchiseResponse
+            class BranchResponse
+            class ProductResponse
+            class TopStockProductResponse
+        }
+
+        package "handler" {
+            class GlobalExceptionHandler
+        }
+    }
+
+    package "application" {
+
+        package "usecase" {
+
+            class CreateFranchiseUseCase
+            class UpdateFranchiseNameUseCase
+
+            class AddBranchUseCase
+            class UpdateBranchNameUseCase
+
+            class AddProductUseCase
+            class DeleteProductUseCase
+            class UpdateProductNameUseCase
+            class UpdateProductStockUseCase
+
+            class FindTopStockProductsUseCase
+        }
+
+        package "dto" {
+            class FranchiseDTO
+            class BranchDTO
+            class ProductDTO
+        }
+
+        package "service" {
+            class FranchiseApplicationService
+        }
+
+        package "mapper" {
+            class FranchiseMapper
+            class BranchMapper
+            class ProductMapper
+        }
+    }
+
+    package "domain" {
+
+        package "model" {
+            class Franchise
+            class Branch
+            class Product
+        }
+
+        package "repository" {
+            interface FranchiseRepository
+        }
+
+        package "exception" {
+            class FranchiseNotFoundException
+            class BranchNotFoundException
+            class ProductNotFoundException
+        }
+
+        package "valueobject" {
+            class FranchiseId
+            class BranchId
+            class ProductId
+        }
+    }
+
+    package "infrastructure" {
+
+        package "persistence" {
+
+            package "mongodb" {
+
+                class FranchiseDocument
+                class BranchDocument
+                class ProductDocument
+
+                interface ReactiveMongoFranchiseRepository
+
+                class FranchiseRepositoryAdapter
+            }
+        }
+
+        package "config" {
+            class MongoConfig
+            class RedisConfig
+            class SwaggerConfig
+            class SecurityConfig
+        }
+
+        package "security" {
+            class JwtService
+            class JwtAuthenticationManager
+        }
+
+        package "logging" {
+            class LoggingFilter
+        }
+    }
+
+    package "test" {
+
+        package "unit" {
+            class CreateFranchiseUseCaseTest
+            class AddProductUseCaseTest
+            class UpdateStockUseCaseTest
+        }
+
+        package "integration" {
+            class FranchiseControllerIntegrationTest
+        }
+    }
+}
+
+interfaces.controller --> application.usecase
+application.usecase --> domain.repository
+application.usecase --> domain.model
+
+infrastructure.persistence.mongodb --> domain.repository
+
+FranchiseRepositoryAdapter ..|> FranchiseRepository
+
+@enduml

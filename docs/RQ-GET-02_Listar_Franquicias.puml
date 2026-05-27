@@ -1,0 +1,28 @@
+@startuml
+
+title RQ-GET-02 - Listar Franquicias
+
+actor Client
+
+participant FranchiseController as Controller
+participant GetAllFranchisesUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : GET /api/franchises
+
+Controller -> UseCase : findAll()
+
+UseCase -> Repository : findAll()
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Flux<Franchise>
+
+Repository --> UseCase : Flux<Franchise>
+
+UseCase --> Controller : Flux<FranchiseResponse>
+
+Controller --> Client : 200 OK
+
+@enduml

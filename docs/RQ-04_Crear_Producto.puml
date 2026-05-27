@@ -1,0 +1,30 @@
+@startuml
+
+title RQ-04 - Crear Producto
+
+actor Client
+
+participant ProductController as Controller
+participant AddProductUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : POST /api/branches/{id}/products
+
+Controller -> UseCase : addProduct()
+
+UseCase -> Repository : findByBranchId()
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Franchise
+
+UseCase -> Repository : save(updated)
+
+Repository -> MongoDB : update()
+
+MongoDB --> Repository : saved
+
+Controller --> Client : 201 CREATED
+
+@enduml
