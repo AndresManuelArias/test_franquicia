@@ -16,6 +16,8 @@ public class SecurityConfig {
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
         http
             .csrf(csrf -> csrf.disable())
+            .httpBasic(httpBasic -> httpBasic.disable())
+            .formLogin(formLogin -> formLogin.disable())
             .authorizeExchange(authorize -> authorize
                 .pathMatchers("/api/health").permitAll()
                 .pathMatchers("/api/auth/login").permitAll()

@@ -5,20 +5,24 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.company.franchise.application.service.JwtService;
 import com.company.franchise.interfaces.dto.LoginRequest;
 import com.company.franchise.interfaces.dto.TokenResponse;
+import com.company.franchise.interfaces.dto.TokenValidationResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import reactor.core.publisher.Mono;
@@ -65,35 +69,35 @@ public class AuthController {
         });
     }
 
-    @PostMapping("/validate")
+    @GetMapping("/validate")
     @Operation(summary = "Validar token JWT", 
-               description = "Valida si un token JWT es válido y no está expirado")
+               description = "Valida si un token JWT es válido y no está expirado",
+               security = {@SecurityRequirement(name = "bearerAuth")})
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", 
                     description = "Token válido",
-                    content = @Content(mediaType = "application/json")),
+                    content = @Content(mediaType = "application/json",
+                                     schema = @Schema(implementation = TokenValidationResponse.class))),
         @ApiResponse(responseCode = "400", 
                     description = "Token inválido o expirado")
     })
-    public Mono<ResponseEntity<Map<String, Object>>> validateToken(@RequestBody Map<String, String> request) {
+    public Mono<ResponseEntity<TokenValidationResponse>> validateToken(
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         
         return Mono.fromCallable(() -> {
-            String token = request.get("token");
-
-            if (token == null || token.isEmpty()) {
+            if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
                 return ResponseEntity.badRequest()
-                        .body(Map.of("valid", false, "message", "Token is required"));
+                        .body(new TokenValidationResponse(false, "Authorization header with Bearer token is required"));
             }
 
+            String token = authorizationHeader.substring(7);
+
             try {
-                var claims = jwtService.validateToken(token);
-                return ResponseEntity.ok(Map.of(
-                        "valid", true,
-                        "username", claims.getSubject(),
-                        "expiresAt", claims.getExpiration().getTime()));
+                jwtService.validateToken(token);
+                return ResponseEntity.ok(new TokenValidationResponse(true, "Token is valid and not expired"));
             } catch (IllegalArgumentException e) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("valid", false, "message", "Invalid or expired token"));
+                        .body(new TokenValidationResponse(false, "Token is invalid or expired"));
             }
         });
     }
