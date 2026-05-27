@@ -17,6 +17,7 @@ import com.company.franchise.application.usecase.UpdateBranchNameUseCase;
 import com.company.franchise.interfaces.request.CreateBranchRequest;
 import com.company.franchise.interfaces.request.UpdateBranchRequest;
 import com.company.franchise.interfaces.response.BranchResponse;
+import com.company.franchise.interfaces.response.ProductResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -53,7 +54,7 @@ public class BranchController {
         return addBranchUseCase.execute(franchiseId, request.name())
                 .doOnSuccess(dto -> log.info("← 201 CREATED — branch created with id: {} for franchise {}",
                         dto.id(), franchiseId))
-                .map(dto -> new BranchResponse(dto.id(), dto.name()));
+                .map(this::toBranchResponse);
     }
 
     @PutMapping(value = "/{branchId}/name", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -66,6 +67,13 @@ public class BranchController {
         log.info("→ PUT /api/franchises/{}/branches/{}/name — new name: {}",  branchId, request.name());
         return updateBranchNameUseCase.execute(branchId, request.name())
                 .doOnSuccess(dto -> log.info("← 200 OK — branch {} name updated to '{}'", branchId, dto.name()))
-                .map(dto -> new BranchResponse(dto.id(), dto.name()));
+                .map(this::toBranchResponse);
+    }
+
+    private BranchResponse toBranchResponse(com.company.franchise.application.dto.BranchDTO dto) {
+        var products = dto.products().stream()
+                .map(p -> new ProductResponse(p.id(), p.name(), p.stock()))
+                .toList();
+        return new BranchResponse(dto.id(), dto.name(), products);
     }
 }

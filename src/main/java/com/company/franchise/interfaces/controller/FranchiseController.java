@@ -15,13 +15,17 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.company.franchise.application.usecase.CreateFranchiseUseCase;
+import com.company.franchise.application.usecase.FindTopStockProductsUseCase;
 import com.company.franchise.application.usecase.GetAllFranchisesUseCase;
+import com.company.franchise.application.usecase.GetFranchiseUseCase;
 import com.company.franchise.application.usecase.UpdateFranchiseNameUseCase;
 import com.company.franchise.interfaces.request.CreateFranchiseRequest;
 import com.company.franchise.interfaces.request.UpdateFranchiseRequest;
 import com.company.franchise.interfaces.response.BranchResponse;
 import com.company.franchise.interfaces.response.FranchiseResponse;
 import com.company.franchise.interfaces.response.PagedResponse;
+import com.company.franchise.interfaces.response.ProductResponse;
+import com.company.franchise.interfaces.response.TopStockProductResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,21 +45,34 @@ public class FranchiseController {
     private final CreateFranchiseUseCase createFranchiseUseCase;
     private final GetAllFranchisesUseCase getAllFranchisesUseCase;
     private final UpdateFranchiseNameUseCase updateFranchiseNameUseCase;
+    private final GetFranchiseUseCase getFranchiseUseCase;
+    private final FindTopStockProductsUseCase findTopStockProductsUseCase;
 
     public FranchiseController(
             CreateFranchiseUseCase createFranchiseUseCase,
             GetAllFranchisesUseCase getAllFranchisesUseCase,
-            UpdateFranchiseNameUseCase updateFranchiseNameUseCase) {
+            UpdateFranchiseNameUseCase updateFranchiseNameUseCase,
+            GetFranchiseUseCase getFranchiseUseCase,
+            FindTopStockProductsUseCase findTopStockProductsUseCase) {
         this.createFranchiseUseCase = createFranchiseUseCase;
         this.getAllFranchisesUseCase = getAllFranchisesUseCase;
         this.updateFranchiseNameUseCase = updateFranchiseNameUseCase;
+        this.getFranchiseUseCase = getFranchiseUseCase;
+        this.findTopStockProductsUseCase = findTopStockProductsUseCase;
     }
 
     private FranchiseResponse toResponse(com.company.franchise.application.dto.FranchiseDTO dto) {
         var branches = dto.branches().stream()
-                .map(b -> new BranchResponse(b.id(), b.name()))
+                .map(this::toBranchResponse)
                 .toList();
         return new FranchiseResponse(dto.id(), dto.name(), dto.createdAt(), branches);
+    }
+
+    private BranchResponse toBranchResponse(com.company.franchise.application.dto.BranchDTO dto) {
+        var products = dto.products().stream()
+                .map(p -> new ProductResponse(p.id(), p.name(), p.stock()))
+                .toList();
+        return new BranchResponse(dto.id(), dto.name(), products);
     }
 
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -92,6 +109,18 @@ public class FranchiseController {
                         result.totalPages()));
     }
 
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Get franchise by ID",
+               description = "Returns a franchise with its branches and products",
+               security = {@SecurityRequirement(name = "bearerAuth")})
+    public Mono<FranchiseResponse> getFranchise(
+            @Parameter(description = "Franchise ID") @PathVariable String id) {
+        log.info("→ GET /api/franchises/{}", id);
+        return getFranchiseUseCase.execute(id)
+                .doOnSuccess(dto -> log.info("← 200 OK — franchise {} ({} branches)", id, dto.branches().size()))
+                .map(this::toResponse);
+    }
+
     @PutMapping(value = "/{id}/name", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Update franchise name",
                description = "Updates the name of an existing franchise by its ID",
@@ -103,5 +132,24 @@ public class FranchiseController {
         return updateFranchiseNameUseCase.execute(id, request.name())
                 .doOnSuccess(dto -> log.info("← 200 OK — franchise {} name updated to '{}'", id, dto.name()))
                 .map(this::toResponse);
+    }
+
+    @GetMapping(value = "/{id}/top-stock-products", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Get top stock product per branch",
+               description = "Returns the product with the highest stock for each branch of a franchise",
+               security = {@SecurityRequirement(name = "bearerAuth")})
+    public Mono<java.util.List<TopStockProductResponse>> getTopStockProducts(
+            @Parameter(description = "Franchise ID") @PathVariable String id) {
+        log.info("→ GET /api/franchises/{}/top-stock-products", id);
+        return findTopStockProductsUseCase.execute(id)
+                .doOnSuccess(list -> log.info("← 200 OK — {} branches processed for franchise {}", list.size(), id))
+                .map(list -> list.stream()
+                        .map(dto -> new TopStockProductResponse(
+                                dto.branchId(),
+                                dto.branchName(),
+                                dto.topProduct() != null
+                                        ? new ProductResponse(dto.topProduct().id(), dto.topProduct().name(), dto.topProduct().stock())
+                                        : null))
+                        .toList());
     }
 }

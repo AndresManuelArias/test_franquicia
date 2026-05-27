@@ -1,4 +1,7 @@
 package com.company.franchise.interfaces.response;
 
-public record BranchResponse(String id, String name) {
+import java.util.List;
+
+public record BranchResponse(String id, String name, List<ProductResponse> products) {
 }
+
