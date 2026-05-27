@@ -1,0 +1,70 @@
+version: '3.9'
+
+services:
+
+  franchise-api:
+
+    build:
+      context: .
+
+    container_name: franchise-api
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/franchise_db
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+
+    depends_on:
+      - mongo
+      - redis
+
+    networks:
+      - franchise-network
+
+  mongo:
+
+    image: mongo:8
+
+    container_name: monguito
+
+    restart: always
+
+    ports:
+      - "27017:27017"
+
+    environment:
+      MONGO_INITDB_DATABASE: franchise_db
+
+    volumes:
+      - mongo_data:/data/db
+
+    networks:
+      - franchise-network
+
+  redis:
+
+    image: redis:8
+
+    container_name: redis-franchise
+
+    restart: always
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - redis_data:/data
+
+    networks:
+      - franchise-network
+
+volumes:
+  mongo_data:
+  redis_data:
+
+networks:
+  franchise-network:
+    driver: bridge
