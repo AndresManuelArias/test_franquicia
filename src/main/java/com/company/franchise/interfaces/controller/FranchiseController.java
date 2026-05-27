@@ -1,5 +1,7 @@
 package com.company.franchise.interfaces.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +35,8 @@ import reactor.core.publisher.Mono;
 @SecurityRequirement(name = "bearerAuth")
 public class FranchiseController {
 
+    private static final Logger log = LoggerFactory.getLogger(FranchiseController.class);
+
     private final CreateFranchiseUseCase createFranchiseUseCase;
     private final GetAllFranchisesUseCase getAllFranchisesUseCase;
     private final UpdateFranchiseNameUseCase updateFranchiseNameUseCase;
@@ -51,7 +55,9 @@ public class FranchiseController {
     @Operation(summary = "Create a new franchise", description = "Creates a franchise with the given name",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<FranchiseResponse> createFranchise(@Valid @RequestBody CreateFranchiseRequest request) {
+        log.info("→ POST /api/franchises — name: {}", request.name());
         return createFranchiseUseCase.execute(request.name())
+                .doOnSuccess(dto -> log.info("← 201 CREATED — franchise created with id: {}", dto.id()))
                 .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
     }
 
@@ -64,7 +70,10 @@ public class FranchiseController {
             @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Page size (max 100)", example = "10")
             @RequestParam(defaultValue = "10") int size) {
+        log.info("→ GET /api/franchises — page: {}, size: {}", page, size);
         return getAllFranchisesUseCase.execute(page, size)
+                .doOnNext(result -> log.info("← 200 OK — {} items (total: {}, page: {}/{})",
+                        result.content().size(), result.totalElements(), result.page() + 1, result.totalPages()))
                 .map(result -> new PagedResponse<>(
                         result.content().stream()
                                 .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()))
@@ -82,7 +91,9 @@ public class FranchiseController {
     public Mono<FranchiseResponse> updateFranchiseName(
             @Parameter(description = "Franchise ID") @PathVariable String id,
             @Valid @RequestBody UpdateFranchiseRequest request) {
+        log.info("→ PUT /api/franchises/{}/name — new name: {}", id, request.name());
         return updateFranchiseNameUseCase.execute(id, request.name())
+                .doOnSuccess(dto -> log.info("← 200 OK — franchise {} name updated to '{}'", id, dto.name()))
                 .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
     }
 }

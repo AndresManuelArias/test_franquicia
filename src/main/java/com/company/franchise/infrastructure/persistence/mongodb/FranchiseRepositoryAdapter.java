@@ -1,5 +1,7 @@
 package com.company.franchise.infrastructure.persistence.mongodb;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +14,8 @@ import reactor.core.publisher.Mono;
 @Component
 public class FranchiseRepositoryAdapter implements FranchiseRepository {
 
+    private static final Logger log = LoggerFactory.getLogger(FranchiseRepositoryAdapter.class);
+
     private final ReactiveMongoFranchiseRepository reactiveRepository;
 
     public FranchiseRepositoryAdapter(ReactiveMongoFranchiseRepository reactiveRepository) {
@@ -20,22 +24,31 @@ public class FranchiseRepositoryAdapter implements FranchiseRepository {
 
     @Override
     public Mono<Franchise> save(Franchise franchise) {
+        log.debug("Saving franchise: id={}, name={}", franchise.getId(), franchise.getName());
         var document = toDocument(franchise);
-        return reactiveRepository.save(document).map(this::toDomain);
+        return reactiveRepository.save(document)
+                .doOnSuccess(saved -> log.debug("Franchise saved: id={}", saved.getId()))
+                .map(this::toDomain);
     }
 
     @Override
     public Mono<Franchise> findById(String id) {
-        return reactiveRepository.findById(id).map(this::toDomain);
+        log.debug("Finding franchise by id: {}", id);
+        return reactiveRepository.findById(id)
+                .doOnNext(found -> log.debug("Franchise found: id={}", found.getId()))
+                .doOnSuccess(v -> log.debug("Franchise lookup completed for id={}", id))
+                .map(this::toDomain);
     }
 
     @Override
     public Flux<Franchise> findAll() {
-        return reactiveRepository.findAll().map(this::toDomain);
+        return reactiveRepository.findAll()
+                .map(this::toDomain);
     }
 
     @Override
     public Flux<Franchise> findAll(int page, int size) {
+        log.debug("Finding franchises with pagination — page: {}, size: {}", page, size);
         return reactiveRepository.findAll(Sort.by(Sort.Direction.ASC, "name"))
                 .skip((long) page * size)
                 .take(size)
@@ -44,7 +57,8 @@ public class FranchiseRepositoryAdapter implements FranchiseRepository {
 
     @Override
     public Mono<Long> count() {
-        return reactiveRepository.count();
+        return reactiveRepository.count()
+                .doOnNext(total -> log.debug("Total franchises: {}", total));
     }
 
     private FranchiseDocument toDocument(Franchise franchise) {

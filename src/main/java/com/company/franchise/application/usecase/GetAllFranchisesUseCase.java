@@ -1,5 +1,8 @@
 package com.company.franchise.application.usecase;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.company.franchise.application.dto.FranchiseDTO;
 import com.company.franchise.application.dto.PagedResult;
 import com.company.franchise.domain.repository.FranchiseRepository;
@@ -7,6 +10,8 @@ import com.company.franchise.domain.repository.FranchiseRepository;
 import reactor.core.publisher.Mono;
 
 public class GetAllFranchisesUseCase {
+
+    private static final Logger log = LoggerFactory.getLogger(GetAllFranchisesUseCase.class);
 
     private final FranchiseRepository franchiseRepository;
 
@@ -18,11 +23,14 @@ public class GetAllFranchisesUseCase {
         var pageSafe = Math.max(0, page);
         var sizeSafe = Math.max(1, Math.min(size, 100));
 
+        log.debug("Fetching franchises — page: {}, size: {}", pageSafe, sizeSafe);
+
         return Mono.zip(
                 franchiseRepository.findAll(pageSafe, sizeSafe)
                         .map(f -> new FranchiseDTO(f.getId(), f.getName(), f.getCreatedAt()))
                         .collectList(),
                 franchiseRepository.count())
+                .doOnNext(tuple -> log.info("Found {} franchises (total: {})", tuple.getT1().size(), tuple.getT2()))
                 .map(tuple -> PagedResult.of(tuple.getT1(), pageSafe, sizeSafe, tuple.getT2()));
     }
 }

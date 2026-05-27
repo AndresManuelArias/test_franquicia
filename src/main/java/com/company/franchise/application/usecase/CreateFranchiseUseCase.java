@@ -1,5 +1,8 @@
 package com.company.franchise.application.usecase;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.company.franchise.application.dto.FranchiseDTO;
 import com.company.franchise.domain.model.Franchise;
 import com.company.franchise.domain.repository.FranchiseRepository;
@@ -7,6 +10,8 @@ import com.company.franchise.domain.repository.FranchiseRepository;
 import reactor.core.publisher.Mono;
 
 public class CreateFranchiseUseCase {
+
+    private static final Logger log = LoggerFactory.getLogger(CreateFranchiseUseCase.class);
 
     private final FranchiseRepository franchiseRepository;
 
@@ -16,10 +21,13 @@ public class CreateFranchiseUseCase {
 
     public Mono<FranchiseDTO> execute(String name) {
         if (name == null || name.isBlank()) {
+            log.warn("Validation failed: name is blank");
             return Mono.error(new IllegalArgumentException("Franchise name must not be blank"));
         }
+        log.debug("Creating franchise with name: {}", name);
         return Mono.fromCallable(() -> Franchise.create(name))
                 .flatMap(franchiseRepository::save)
+                .doOnSuccess(franchise -> log.info("Franchise persisted with id: {}", franchise.getId()))
                 .map(franchise -> new FranchiseDTO(franchise.getId(), franchise.getName(), franchise.getCreatedAt()));
     }
 }
