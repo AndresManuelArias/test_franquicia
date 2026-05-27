@@ -2,17 +2,22 @@ package com.company.franchise.interfaces.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.company.franchise.application.usecase.CreateFranchiseUseCase;
+import com.company.franchise.application.usecase.GetAllFranchisesUseCase;
 import com.company.franchise.interfaces.request.CreateFranchiseRequest;
 import com.company.franchise.interfaces.response.FranchiseResponse;
+import com.company.franchise.interfaces.response.PagedResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,9 +30,13 @@ import reactor.core.publisher.Mono;
 public class FranchiseController {
 
     private final CreateFranchiseUseCase createFranchiseUseCase;
+    private final GetAllFranchisesUseCase getAllFranchisesUseCase;
 
-    public FranchiseController(CreateFranchiseUseCase createFranchiseUseCase) {
+    public FranchiseController(
+            CreateFranchiseUseCase createFranchiseUseCase,
+            GetAllFranchisesUseCase getAllFranchisesUseCase) {
         this.createFranchiseUseCase = createFranchiseUseCase;
+        this.getAllFranchisesUseCase = getAllFranchisesUseCase;
     }
 
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -37,5 +46,25 @@ public class FranchiseController {
     public Mono<FranchiseResponse> createFranchise(@Valid @RequestBody CreateFranchiseRequest request) {
         return createFranchiseUseCase.execute(request.name())
                 .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()));
+    }
+
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "List all franchises with pagination",
+               description = "Returns a paginated list of franchises sorted by name",
+               security = {@SecurityRequirement(name = "bearerAuth")})
+    public Mono<PagedResponse<FranchiseResponse>> listFranchises(
+            @Parameter(description = "Page number (0-based)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size (max 100)", example = "10")
+            @RequestParam(defaultValue = "10") int size) {
+        return getAllFranchisesUseCase.execute(page, size)
+                .map(result -> new PagedResponse<>(
+                        result.content().stream()
+                                .map(dto -> new FranchiseResponse(dto.id(), dto.name(), dto.createdAt()))
+                                .toList(),
+                        result.page(),
+                        result.size(),
+                        result.totalElements(),
+                        result.totalPages()));
     }
 }

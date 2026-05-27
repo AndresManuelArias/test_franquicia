@@ -1,5 +1,6 @@
 package com.company.franchise.infrastructure.persistence.mongodb;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import com.company.franchise.domain.model.Franchise;
@@ -31,6 +32,19 @@ public class FranchiseRepositoryAdapter implements FranchiseRepository {
     @Override
     public Flux<Franchise> findAll() {
         return reactiveRepository.findAll().map(this::toDomain);
+    }
+
+    @Override
+    public Flux<Franchise> findAll(int page, int size) {
+        return reactiveRepository.findAll(Sort.by(Sort.Direction.ASC, "name"))
+                .skip((long) page * size)
+                .take(size)
+                .map(this::toDomain);
+    }
+
+    @Override
+    public Mono<Long> count() {
+        return reactiveRepository.count();
     }
 
     private FranchiseDocument toDocument(Franchise franchise) {

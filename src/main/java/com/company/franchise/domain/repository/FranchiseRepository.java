@@ -9,4 +9,6 @@ public interface FranchiseRepository {
     Mono<Franchise> save(Franchise franchise);
     Mono<Franchise> findById(String id);
     Flux<Franchise> findAll();
+    Flux<Franchise> findAll(int page, int size);
+    Mono<Long> count();
 }

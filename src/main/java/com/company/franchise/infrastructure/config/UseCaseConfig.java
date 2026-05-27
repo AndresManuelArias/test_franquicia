@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.company.franchise.application.usecase.CreateFranchiseUseCase;
+import com.company.franchise.application.usecase.GetAllFranchisesUseCase;
 import com.company.franchise.domain.repository.FranchiseRepository;
 
 @Configuration
@@ -12,5 +13,10 @@ public class UseCaseConfig {
     @Bean
     public CreateFranchiseUseCase createFranchiseUseCase(FranchiseRepository franchiseRepository) {
         return new CreateFranchiseUseCase(franchiseRepository);
+    }
+
+    @Bean
+    public GetAllFranchisesUseCase getAllFranchisesUseCase(FranchiseRepository franchiseRepository) {
+        return new GetAllFranchisesUseCase(franchiseRepository);
     }
 }
