@@ -1,0 +1,48 @@
+@startuml
+
+title Franchise API - Domain Class Diagram
+
+skinparam classAttributeIconSize 0
+
+package "Domain Model" {
+
+    class Franchise {
+
+        - id : String
+        - name : String
+        - branches : List<Branch>
+
+        + addBranch(branch : Branch)
+        + updateName(name : String)
+        + findBranchById(id : String)
+    }
+
+    class Branch {
+
+        - id : String
+        - name : String
+        - products : List<Product>
+
+        + addProduct(product : Product)
+        + removeProduct(productId : String)
+        + updateName(name : String)
+        + findProductById(id : String)
+        + getTopStockProduct() : Product
+    }
+
+    class Product {
+
+        - id : String
+        - name : String
+        - stock : Integer
+
+        + updateName(name : String)
+        + updateStock(stock : Integer)
+    }
+
+}
+
+Franchise "1" *-- "*" Branch
+Branch "1" *-- "*" Product
+
+@enduml
