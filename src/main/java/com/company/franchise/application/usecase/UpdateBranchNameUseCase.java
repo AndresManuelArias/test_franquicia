@@ -24,15 +24,15 @@ public class UpdateBranchNameUseCase {
         this.franchiseRepository = franchiseRepository;
     }
 
-    public Mono<BranchDTO> execute(String branchId, String name) {
+    public Mono<BranchDTO> execute(String franchiseId, String branchId, String name) {
         if (name == null || name.isBlank()) {
             log.warn("Validation failed: name is blank for branch {}", branchId);
             return Mono.error(new IllegalArgumentException("Branch name must not be blank"));
         }
-        log.debug("Updating branch {} name to '{}'", branchId, name);
+        log.debug("Updating branch {} name to '{}' in franchise {}", branchId, name, franchiseId);
 
-        return franchiseRepository.findFranchiseByBranchId(branchId)
-                .switchIfEmpty(Mono.error(new FranchiseNotFoundException("branch:" + branchId)))
+        return franchiseRepository.findById(franchiseId)
+                .switchIfEmpty(Mono.error(new FranchiseNotFoundException(franchiseId)))
                 .flatMap(franchise -> {
                     var branch = franchise.findBranchById(branchId);
                     if (branch == null) {
@@ -41,7 +41,7 @@ public class UpdateBranchNameUseCase {
                     branch.updateName(name);
                     return franchiseRepository.save(franchise).thenReturn(branch);
                 })
-                .doOnSuccess(branch -> log.info("Branch {} name updated to '{}'", branchId, name))
+                .doOnSuccess(branch -> log.info("Branch {} name updated to '{}' in franchise {}", branchId, name, franchiseId))
                 .map(this::toBranchDTO);
     }
 

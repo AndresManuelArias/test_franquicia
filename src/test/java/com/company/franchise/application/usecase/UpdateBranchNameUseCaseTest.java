@@ -37,54 +37,57 @@ class UpdateBranchNameUseCaseTest {
 
     @Test
     void shouldUpdateBranchNameSuccessfully() {
+        var franchiseId = "franchise-1";
         var branchId = "branch-1";
         var newName = "Updated Branch";
         var branch = Branch.builder().id(branchId).name("Old Branch").products(new ArrayList<>()).build();
         var branches = new ArrayList<Branch>();
         branches.add(branch);
         var franchise = Franchise.builder()
-                .id("franchise-1").name("Franchise")
+                .id(franchiseId).name("Franchise")
                 .createdAt(LocalDateTime.now())
                 .branches(branches)
                 .build();
 
-        when(franchiseRepository.findFranchiseByBranchId(branchId)).thenReturn(Mono.just(franchise));
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Mono.just(franchise));
         when(franchiseRepository.save(any(Franchise.class))).thenAnswer(inv -> Mono.just(inv.getArgument(0)));
 
-        var result = updateBranchNameUseCase.execute(branchId, newName);
+        var result = updateBranchNameUseCase.execute(franchiseId, branchId, newName);
 
         StepVerifier.create(result)
                 .expectNextMatches(dto -> dto.id().equals(branchId) && dto.name().equals(newName))
                 .verifyComplete();
 
-        verify(franchiseRepository).findFranchiseByBranchId(branchId);
+        verify(franchiseRepository).findById(franchiseId);
         verify(franchiseRepository).save(any(Franchise.class));
     }
 
     @Test
     void shouldReturnErrorWhenFranchiseNotFound() {
-        var branchId = "non-existent";
-        when(franchiseRepository.findFranchiseByBranchId(branchId)).thenReturn(Mono.empty());
+        var franchiseId = "non-existent";
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Mono.empty());
 
-        var result = updateBranchNameUseCase.execute(branchId, "New Name");
+        var result = updateBranchNameUseCase.execute(franchiseId, "branch-1", "New Name");
 
         StepVerifier.create(result)
-                .expectErrorMatches(e -> e instanceof FranchiseNotFoundException)
+                .expectErrorMatches(e -> e instanceof FranchiseNotFoundException
+                        && e.getMessage().contains(franchiseId))
                 .verify();
     }
 
     @Test
     void shouldReturnErrorWhenBranchNotFoundInFranchise() {
+        var franchiseId = "franchise-1";
         var branchId = "orphan-branch";
         var franchise = Franchise.builder()
-                .id("franchise-1").name("Franchise")
+                .id(franchiseId).name("Franchise")
                 .createdAt(LocalDateTime.now())
                 .branches(new ArrayList<>())
                 .build();
 
-        when(franchiseRepository.findFranchiseByBranchId(branchId)).thenReturn(Mono.just(franchise));
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Mono.just(franchise));
 
-        var result = updateBranchNameUseCase.execute(branchId, "New Name");
+        var result = updateBranchNameUseCase.execute(franchiseId, branchId, "New Name");
 
         StepVerifier.create(result)
                 .expectErrorMatches(e -> e instanceof BranchNotFoundException
@@ -94,7 +97,7 @@ class UpdateBranchNameUseCaseTest {
 
     @Test
     void shouldReturnErrorWhenNameIsBlank() {
-        var result = updateBranchNameUseCase.execute("123", "");
+        var result = updateBranchNameUseCase.execute("franchise-1", "branch-1", "");
 
         StepVerifier.create(result)
                 .expectErrorMatches(e -> e instanceof IllegalArgumentException
@@ -104,7 +107,7 @@ class UpdateBranchNameUseCaseTest {
 
     @Test
     void shouldReturnErrorWhenNameIsNull() {
-        var result = updateBranchNameUseCase.execute("123", null);
+        var result = updateBranchNameUseCase.execute("franchise-1", "branch-1", null);
 
         StepVerifier.create(result)
                 .expectErrorMatches(e -> e instanceof IllegalArgumentException
