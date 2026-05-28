@@ -14,12 +14,10 @@ services:
 
     environment:
       SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/franchise_db
-      SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PORT: 6379
+
 
     depends_on:
       - mongo
-      - redis
 
     networks:
       - franchise-network
@@ -44,26 +42,11 @@ services:
     networks:
       - franchise-network
 
-  redis:
 
-    image: redis:8
-
-    container_name: redis-franchise
-
-    restart: always
-
-    ports:
-      - "6379:6379"
-
-    volumes:
-      - redis_data:/data
-
-    networks:
-      - franchise-network
 
 volumes:
   mongo_data:
-  redis_data:
+
 
 networks:
   franchise-network:
