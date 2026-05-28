@@ -29,7 +29,7 @@ public class SwaggerConfig {
                 .url("http://localhost:8080")
                 .description("Servidor de desarrollo"))
             .addServersItem(new Server()
-                .url("https://api.example.com")
+                .url("https://test-franquicia.onrender.com")
                 .description("Servidor de producción"))
             .info(new Info()
                 .title("Franchise API")
