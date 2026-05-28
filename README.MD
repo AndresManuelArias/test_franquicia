@@ -6,12 +6,17 @@ build container
 ```sh
 docker compose build
 
-docker compose up
 ```
 up container
 ```sh
 docker compose up -d
 ```
+
+### other build 
+```sh
+docker compose down -v
+docker compose up --build
+``
 
 ## RUN PROYECT
 

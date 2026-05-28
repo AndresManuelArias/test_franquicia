@@ -9,15 +9,25 @@ services:
 
     container_name: franchise-api
 
+    restart: always
+
     ports:
       - "8080:8080"
 
     environment:
-      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/franchise_db
-
+      MONGO_USERNAME: ${MONGO_USERNAME}
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_HOST: ${MONGO_HOST}
+      MONGO_PORT: ${MONGO_PORT}
+      MONGO_DATABASE: ${MONGO_DATABASE}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
 
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
 
     networks:
       - franchise-network
@@ -34,19 +44,24 @@ services:
       - "27017:27017"
 
     environment:
-      MONGO_INITDB_DATABASE: franchise_db
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
 
     volumes:
       - mongo_data:/data/db
 
+    healthcheck:
+      test: mongosh -u ${MONGO_INITDB_ROOT_USERNAME} -p ${MONGO_INITDB_ROOT_PASSWORD} --eval "db.adminCommand('ping')"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
     networks:
       - franchise-network
 
-
-
 volumes:
   mongo_data:
-
 
 networks:
   franchise-network:
