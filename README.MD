@@ -6,6 +6,7 @@ build container
 ```sh
 docker compose build
 
+docker compose up
 ```
 up container
 ```sh
