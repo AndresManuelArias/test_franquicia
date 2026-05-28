@@ -1,0 +1,28 @@
+@startuml
+
+title RQ-02 - Crear Franquicia
+
+actor Client
+
+participant "FranchiseController" as Controller
+participant "CreateFranchiseUseCase" as UseCase
+participant "FranchiseRepository" as Repository
+database MongoDB
+
+Client -> Controller : POST /api/franchises
+
+Controller -> UseCase : create(request)
+
+UseCase -> Repository : save(franchise)
+
+Repository -> MongoDB : insert()
+
+MongoDB --> Repository : franchise saved
+
+Repository --> UseCase : Franchise
+
+UseCase --> Controller : FranchiseResponse
+
+Controller --> Client : 201 CREATED
+
+@enduml

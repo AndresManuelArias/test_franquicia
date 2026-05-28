@@ -1,0 +1,28 @@
+@startuml
+
+title RQ-GET-01 - Obtener Franquicia
+
+actor Client
+
+participant FranchiseController as Controller
+participant GetFranchiseUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : GET /api/franchises/{id}
+
+Controller -> UseCase : findById(id)
+
+UseCase -> Repository : findById(id)
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Franchise
+
+Repository --> UseCase : Franchise
+
+UseCase --> Controller : FranchiseResponse
+
+Controller --> Client : 200 OK
+
+@enduml

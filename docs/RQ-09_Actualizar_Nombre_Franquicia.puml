@@ -1,0 +1,36 @@
+@startuml
+
+title RQ-09 - Actualizar Nombre Franquicia
+
+actor Client
+
+participant FranchiseController as Controller
+participant UpdateFranchiseNameUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : PUT /api/franchises/{id}/name
+
+Controller -> UseCase : updateName(id,name)
+
+UseCase -> Repository : findById(id)
+
+Repository -> MongoDB : find()
+
+MongoDB --> Repository : Franchise
+
+Repository --> UseCase : Franchise
+
+UseCase -> Repository : save(updated)
+
+Repository -> MongoDB : update()
+
+MongoDB --> Repository : updated
+
+Repository --> UseCase : Franchise
+
+UseCase --> Controller : FranchiseResponse
+
+Controller --> Client : 200 OK
+
+@enduml

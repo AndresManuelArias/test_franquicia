@@ -1,0 +1,34 @@
+@startuml
+
+title RQ-03 - Crear Sucursal
+
+actor Client
+
+participant BranchController as Controller
+participant AddBranchUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : POST /api/franchises/{id}/branches
+
+Controller -> UseCase : addBranch()
+
+UseCase -> Repository : findById(franchiseId)
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Franchise
+
+UseCase -> Repository : save(updated)
+
+Repository -> MongoDB : update()
+
+MongoDB --> Repository : saved
+
+Repository --> UseCase : Franchise
+
+UseCase --> Controller : BranchResponse
+
+Controller --> Client : 201 CREATED
+
+@enduml

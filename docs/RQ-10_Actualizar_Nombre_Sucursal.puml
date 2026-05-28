@@ -1,0 +1,30 @@
+@startuml
+
+title RQ-10 - Actualizar Nombre Sucursal
+
+actor Client
+
+participant BranchController as Controller
+participant UpdateBranchNameUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : PUT /api/branches/{id}/name
+
+Controller -> UseCase : updateBranchName()
+
+UseCase -> Repository : findByBranchId()
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Franchise
+
+UseCase -> Repository : save(updated)
+
+Repository -> MongoDB : update()
+
+MongoDB --> Repository : updated
+
+Controller --> Client : 200 OK
+
+@enduml

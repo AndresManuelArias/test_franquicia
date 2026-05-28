@@ -1,0 +1,30 @@
+@startuml
+
+title RQ-11 - Actualizar Nombre Producto
+
+actor Client
+
+participant ProductController as Controller
+participant UpdateProductNameUseCase as UseCase
+participant FranchiseRepository as Repository
+database MongoDB
+
+Client -> Controller : PUT /api/products/{id}/name
+
+Controller -> UseCase : updateName()
+
+UseCase -> Repository : findByProductId()
+
+Repository -> MongoDB : query()
+
+MongoDB --> Repository : Franchise
+
+UseCase -> Repository : save(updated)
+
+Repository -> MongoDB : update()
+
+MongoDB --> Repository : updated
+
+Controller --> Client : 200 OK
+
+@enduml

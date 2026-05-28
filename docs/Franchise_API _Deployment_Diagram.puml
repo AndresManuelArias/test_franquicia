@@ -1,0 +1,83 @@
+@startuml
+
+title Franchise API - Deployment Diagram
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+
+node "Developer Machine" <<device>> {
+
+    artifact "Spring Boot Source Code" as SourceCode
+    artifact "Dockerfile" as Dockerfile
+    artifact "docker-compose.yml" as DockerCompose
+    artifact "Terraform Scripts" as Terraform
+
+    component "Git Client" as Git
+}
+
+cloud "GitHub Repository" <<cloud>> {
+
+    artifact "Main Branch" as MainBranch
+}
+
+cloud "Render Platform" <<cloud>> {
+
+    node "Docker Web Service" <<container>> {
+
+        component "Franchise API" as API
+
+        artifact "Spring Boot WebFlux App" as SpringBoot
+
+        component "JWT Security" as JWT
+        component "Swagger/OpenAPI" as Swagger
+        component "Reactive REST Controllers" as Controllers
+    }
+
+    database "MongoDB Atlas" <<database>> {
+
+        collections "franchises"
+    }
+
+    database "Redis Cloud" <<database>> {
+
+        collections "cache"
+    }
+
+    node "Terraform Provisioning" <<executionEnvironment>> {
+
+        component "Terraform Engine" as TerraformEngine
+    }
+}
+
+node "Client Applications" <<device>> {
+
+    component "Postman"
+    component "Swagger UI"
+    component "Frontend App"
+}
+
+SourceCode --> Git : git push
+Git --> MainBranch
+
+MainBranch --> API : Deploy via Render
+
+Dockerfile --> API : Container Build
+
+Terraform --> TerraformEngine : Provision Infrastructure
+
+TerraformEngine --> "MongoDB Atlas"
+TerraformEngine --> "Redis Cloud"
+
+API --> "MongoDB Atlas" : Reactive Mongo Driver
+API --> "Redis Cloud" : Reactive Redis Driver
+
+Controllers --> SpringBoot
+JWT --> SpringBoot
+Swagger --> SpringBoot
+
+Postman --> API : HTTPS REST Calls
+"Swagger UI" --> API : API Documentation
+"Frontend App" --> API : HTTPS REST Calls
+
+@enduml
