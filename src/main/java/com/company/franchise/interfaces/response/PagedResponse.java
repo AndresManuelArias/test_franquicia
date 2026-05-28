@@ -4,11 +4,11 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "Paginated response wrapper")
+@Schema(description = "Contenedor de respuesta paginada")
 public record PagedResponse<T>(
-        @Schema(description = "List of items for the current page") List<T> content,
-        @Schema(description = "Current page number (0-based)", example = "0") int page,
-        @Schema(description = "Number of items per page", example = "10") int size,
-        @Schema(description = "Total number of elements", example = "50") long totalElements,
-        @Schema(description = "Total number of pages", example = "5") int totalPages) {
+        @Schema(description = "Lista de elementos en la página actual") List<T> content,
+        @Schema(description = "Número de página actual (base 0)", example = "0") int page,
+        @Schema(description = "Número de elementos por página", example = "10") int size,
+        @Schema(description = "Número total de elementos", example = "50") long totalElements,
+        @Schema(description = "Número total de páginas", example = "5") int totalPages) {
 }

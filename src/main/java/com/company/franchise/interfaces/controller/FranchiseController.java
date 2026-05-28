@@ -36,7 +36,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/franchises")
-@Tag(name = "Franchises", description = "Franchise management endpoints")
+@Tag(name = "Franquicias", description = "Endpoints para gestión de franquicias")
 @SecurityRequirement(name = "bearerAuth")
 public class FranchiseController {
 
@@ -77,7 +77,7 @@ public class FranchiseController {
 
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create a new franchise", description = "Creates a franchise with the given name",
+    @Operation(summary = "Crear una nueva franquicia", description = "Crea una franquicia con el nombre proporcionado",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<FranchiseResponse> createFranchise(@Valid @RequestBody CreateFranchiseRequest request) {
         log.info("→ POST /api/franchises — name: {}", request.name());
@@ -87,13 +87,13 @@ public class FranchiseController {
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "List all franchises with pagination",
-               description = "Returns a paginated list of franchises sorted by name",
+    @Operation(summary = "Listar todas las franquicias con paginación",
+               description = "Devuelve una lista paginada de franquicias ordenadas por nombre",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<PagedResponse<FranchiseResponse>> listFranchises(
-            @Parameter(description = "Page number (0-based)", example = "0")
+            @Parameter(description = "Número de página (base 0)", example = "0")
             @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "Page size (max 100)", example = "10")
+            @Parameter(description = "Tamaño de página (máx. 100)", example = "10")
             @RequestParam(defaultValue = "10") int size) {
         log.info("→ GET /api/franchises — page: {}, size: {}", page, size);
         return getAllFranchisesUseCase.execute(page, size)
@@ -110,11 +110,11 @@ public class FranchiseController {
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Get franchise by ID",
-               description = "Returns a franchise with its branches and products",
+    @Operation(summary = "Obtener franquicia por ID",
+               description = "Devuelve una franquicia con sus sucursales y productos",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<FranchiseResponse> getFranchise(
-            @Parameter(description = "Franchise ID") @PathVariable String id) {
+            @Parameter(description = "ID de la franquicia") @PathVariable String id) {
         log.info("→ GET /api/franchises/{}", id);
         return getFranchiseUseCase.execute(id)
                 .doOnSuccess(dto -> log.info("← 200 OK — franchise {} ({} branches)", id, dto.branches().size()))
@@ -122,11 +122,11 @@ public class FranchiseController {
     }
 
     @PutMapping(value = "/{id}/name", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Update franchise name",
-               description = "Updates the name of an existing franchise by its ID",
+    @Operation(summary = "Actualizar nombre de la franquicia",
+               description = "Actualiza el nombre de una franquicia existente por su ID",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<FranchiseResponse> updateFranchiseName(
-            @Parameter(description = "Franchise ID") @PathVariable String id,
+            @Parameter(description = "ID de la franquicia") @PathVariable String id,
             @Valid @RequestBody UpdateFranchiseRequest request) {
         log.info("→ PUT /api/franchises/{}/name — new name: {}", id, request.name());
         return updateFranchiseNameUseCase.execute(id, request.name())
@@ -135,11 +135,11 @@ public class FranchiseController {
     }
 
     @GetMapping(value = "/{id}/top-stock-products", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Get top stock product per branch",
-               description = "Returns the product with the highest stock for each branch of a franchise",
+    @Operation(summary = "Obtener producto con mayor stock por sucursal",
+               description = "Devuelve el producto con mayor stock para cada sucursal de una franquicia",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<java.util.List<TopStockProductResponse>> getTopStockProducts(
-            @Parameter(description = "Franchise ID") @PathVariable String id) {
+            @Parameter(description = "ID de la franquicia") @PathVariable String id) {
         log.info("→ GET /api/franchises/{}/top-stock-products", id);
         return findTopStockProductsUseCase.execute(id)
                 .doOnSuccess(list -> log.info("← 200 OK — {} branches processed for franchise {}", list.size(), id))

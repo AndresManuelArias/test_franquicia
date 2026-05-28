@@ -29,7 +29,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/auth")
-@Tag(name = "Authentication", description = "Endpoints de autenticación y generación de tokens JWT")
+@Tag(name = "Autenticación", description = "Endpoints de autenticación y generación de tokens JWT")
 public class AuthController {
 
     private final JwtService jwtService;

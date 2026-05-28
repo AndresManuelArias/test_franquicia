@@ -28,7 +28,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/franchises/{franchiseId}/branches")
-@Tag(name = "Branches", description = "Branch management endpoints")
+@Tag(name = "Sucursales", description = "Endpoints para gestión de sucursales")
 @SecurityRequirement(name = "bearerAuth")
 public class BranchController {
 
@@ -44,11 +44,11 @@ public class BranchController {
 
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Add a branch to a franchise",
-               description = "Creates a new branch within an existing franchise",
+    @Operation(summary = "Agregar una sucursal a una franquicia",
+               description = "Crea una nueva sucursal dentro de una franquicia existente",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<BranchResponse> addBranch(
-            @Parameter(description = "Franchise ID") @PathVariable String franchiseId,
+            @Parameter(description = "ID de la franquicia") @PathVariable String franchiseId,
             @Valid @RequestBody CreateBranchRequest request) {
         log.info("→ POST /api/franchises/{}/branches — name: {}", franchiseId, request.name());
         return addBranchUseCase.execute(franchiseId, request.name())
@@ -58,12 +58,12 @@ public class BranchController {
     }
 
     @PutMapping(value = "/{branchId}/name", produces = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Update branch name",
-               description = "Updates the name of an existing branch by its ID",
+    @Operation(summary = "Actualizar nombre de la sucursal",
+               description = "Actualiza el nombre de una sucursal existente por su ID",
                security = {@SecurityRequirement(name = "bearerAuth")})
     public Mono<BranchResponse> updateBranchName(
-            @Parameter(description = "Franchise ID") @PathVariable String franchiseId,
-            @Parameter(description = "Branch ID") @PathVariable String branchId,
+            @Parameter(description = "ID de la franquicia") @PathVariable String franchiseId,
+            @Parameter(description = "ID de la sucursal") @PathVariable String branchId,
             @Valid @RequestBody UpdateBranchRequest request) {
         log.info("→ PUT /api/franchises/{}/branches/{}/name — new name: {}", franchiseId, branchId, request.name());
         return updateBranchNameUseCase.execute(franchiseId, branchId, request.name())
